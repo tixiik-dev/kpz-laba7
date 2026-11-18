@@ -1,0 +1,83 @@
+@startuml
+title Завдання 1 — Factory Method: спавн монстрів
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+abstract class Location <<Creator>> {
+  - name : String
+  - monsterLimit : int
+  - spawned : int
+  - random : Random
+  # Location(name : String, monsterLimit : int)
+  + getName() : String
+  + {final} spawn(world : World) : void
+  - pickSpawnPoint() : String
+  # {abstract} createMonster() : Monster
+}
+class ForestLocation <<ConcreteCreator>> {
+  + ForestLocation()
+  # createMonster() : Monster
+}
+class SwampLocation <<ConcreteCreator>> {
+  + SwampLocation()
+  # createMonster() : Monster
+}
+class MountainLocation <<ConcreteCreator>> {
+  + MountainLocation()
+  # createMonster() : Monster
+}
+class DesertLocation <<ConcreteCreator, розширення>> {
+  + DesertLocation()
+  # createMonster() : Monster
+}
+
+abstract class Monster <<Product>> {
+  - name : String
+  - health : int
+  - attack : int
+  # Monster(name : String, health : int, attack : int)
+  + getName() : String
+  + toString() : String
+}
+class Wolf <<ConcreteProduct>>
+class Ghoul <<ConcreteProduct>>
+class Troll <<ConcreteProduct>>
+class SandScorpion <<ConcreteProduct, розширення>>
+
+class World {
+  - monsters : List<Monster>
+  + add(monster : Monster) : void
+  + size() : int
+  + getMonsters() : List<Monster>
+}
+class GameLog <<utility>> {
+  - {static} seconds : int
+  + {static} log(source : String, event : String) : void
+}
+
+Location <|-- ForestLocation
+Location <|-- SwampLocation
+Location <|-- MountainLocation
+Location <|-- DesertLocation
+
+Monster <|-- Wolf
+Monster <|-- Ghoul
+Monster <|-- Troll
+Monster <|-- SandScorpion
+
+ForestLocation ..> Wolf : <<create>>
+SwampLocation ..> Ghoul : <<create>>
+MountainLocation ..> Troll : <<create>>
+DesertLocation ..> SandScorpion : <<create>>
+
+Location ..> Monster : фабричний метод\nповертає
+Location ..> World : <<use>> (параметр spawn)
+World o-- "0..*" Monster : містить
+Location ..> GameLog : <<use>>
+
+note right of Location
+  spawn() — шаблонний метод:
+  ліміт -> точка -> createMonster() -> світ.
+  Не знає конкретних монстрів.
+end note
+@enduml

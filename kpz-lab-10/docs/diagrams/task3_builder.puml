@@ -1,0 +1,79 @@
+@startuml
+title Завдання 3 — Builder: створення персонажа гравця
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+class CharacterBuilder <<Builder>> {
+  - nickname : String
+  - race : Race
+  - characterClass : CharacterClass
+  - appearance : String
+  - skills : List<String>
+  - biography : String
+  - interfaceTheme : String
+  + withNickname(nickname : String) : CharacterBuilder
+  + withRace(race : Race) : CharacterBuilder
+  + withClass(c : CharacterClass) : CharacterBuilder
+  + withAppearance(a : String) : CharacterBuilder
+  + withSkill(skill : String) : CharacterBuilder
+  + withBiography(b : String) : CharacterBuilder
+  + withInterfaceTheme(t : String) : CharacterBuilder
+  + build() : PlayerCharacter
+  ~ nickname() : String
+  ~ race() : Race
+  ~ characterClass() : CharacterClass
+}
+
+class PlayerCharacter <<Product, незмінний>> {
+  - nickname : String
+  - race : Race
+  - characterClass : CharacterClass
+  - appearance : String
+  - startingSkills : List<String>
+  - biography : String
+  - interfaceTheme : String
+  ~ PlayerCharacter(b : CharacterBuilder)
+  + getNickname() : String
+  + toString() : String
+}
+
+class CharacterDirector <<Director>> {
+  + configureWarrior(b : CharacterBuilder, nickname : String) : CharacterBuilder
+  + configureMage(b : CharacterBuilder, nickname : String) : CharacterBuilder
+}
+
+enum Race {
+  HUMAN
+  ELF
+  DWARF
+}
+enum CharacterClass {
+  WARRIOR
+  MAGE
+  ARCHER
+}
+class CharacterValidationException {
+  + CharacterValidationException(message : String)
+}
+class RuntimeException
+
+CharacterDirector ..> CharacterBuilder : <<use>> керує кроками
+CharacterBuilder ..> PlayerCharacter : <<create>>
+PlayerCharacter ..> CharacterBuilder : <<use>> (конструктор, пакетна видимість)
+CharacterBuilder o-- "0..1" Race
+CharacterBuilder o-- "0..1" CharacterClass
+PlayerCharacter o-- "1" Race
+PlayerCharacter o-- "1" CharacterClass
+CharacterBuilder ..> CharacterValidationException : <<throw>> у build()
+RuntimeException <|-- CharacterValidationException
+
+note right of CharacterBuilder
+  Обов'язкові: нікнейм, раса, клас —
+  перевіряються в build().
+  Необов'язкові можна пропускати.
+end note
+note bottom of CharacterDirector
+  Типові послідовності:
+  «Воїн», «Маг».
+end note
+@enduml

@@ -1,0 +1,95 @@
+@startuml
+title Завдання 2 — Abstract Factory: стартове спорядження фракцій
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+interface GearItem {
+  + name() : String
+  + faction() : String
+}
+interface Weapon <<AbstractProductA>>
+interface Armor <<AbstractProductB>>
+interface Mount <<AbstractProductC>>
+GearItem <|-- Weapon
+GearItem <|-- Armor
+GearItem <|-- Mount
+
+abstract class BaseGear {
+  - name : String
+  - faction : String
+  # BaseGear(name : String, faction : String)
+  + name() : String
+  + faction() : String
+  + toString() : String
+}
+GearItem <|.. BaseGear
+
+interface EquipmentFactory <<AbstractFactory>> {
+  + factionName() : String
+  + createWeapon() : Weapon
+  + createArmor() : Armor
+  + createMount() : Mount
+}
+
+class ElfEquipmentFactory <<ConcreteFactory>>
+class DwarfEquipmentFactory <<ConcreteFactory>>
+class HumanEquipmentFactory <<ConcreteFactory>>
+class OrcEquipmentFactory <<ConcreteFactory, розширення>>
+
+EquipmentFactory <|.. ElfEquipmentFactory
+EquipmentFactory <|.. DwarfEquipmentFactory
+EquipmentFactory <|.. HumanEquipmentFactory
+EquipmentFactory <|.. OrcEquipmentFactory
+
+class "ElvenBow / ElvenCloak / Stag" as Elf <<ConcreteProducts>>
+class "DwarvenAxe / DwarvenPlate / MountainGoat" as Dwarf <<ConcreteProducts>>
+class "KnightSword / Chainmail / WarHorse" as Human <<ConcreteProducts>>
+class "OrcCleaver / SpikedArmor / Warg" as Orc <<ConcreteProducts, розширення>>
+
+BaseGear <|-- Elf
+BaseGear <|-- Dwarf
+BaseGear <|-- Human
+BaseGear <|-- Orc
+Weapon <|.. Elf
+Armor <|.. Elf
+Mount <|.. Elf
+Weapon <|.. Dwarf
+Armor <|.. Dwarf
+Mount <|.. Dwarf
+Weapon <|.. Human
+Armor <|.. Human
+Mount <|.. Human
+Weapon <|.. Orc
+Armor <|.. Orc
+Mount <|.. Orc
+
+ElfEquipmentFactory ..> Elf : <<create>>
+DwarfEquipmentFactory ..> Dwarf : <<create>>
+HumanEquipmentFactory ..> Human : <<create>>
+OrcEquipmentFactory ..> Orc : <<create>>
+
+class EquipmentIssuer <<Client>> {
+  - {static} SRC : String
+  + issue(character : String, factory : EquipmentFactory) : StarterKit
+}
+class StarterKit {
+  - weapon : Weapon
+  - armor : Armor
+  - mount : Mount
+  + StarterKit(weapon : Weapon, armor : Armor, mount : Mount)
+  + factions() : Set<String>
+  + toString() : String
+}
+
+EquipmentIssuer ..> EquipmentFactory : <<use>>
+EquipmentIssuer ..> StarterKit : <<create>>
+StarterKit *-- "1" Weapon
+StarterKit *-- "1" Armor
+StarterKit *-- "1" Mount
+
+note right of EquipmentIssuer
+  Знає лише інтерфейси.
+  Нова фракція = нова фабрика
+  + нові продукти.
+end note
+@enduml
