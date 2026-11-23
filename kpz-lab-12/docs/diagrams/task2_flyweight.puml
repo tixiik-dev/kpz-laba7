@@ -1,0 +1,87 @@
+@startuml task2_flyweight
+title Завдання 2 — Flyweight: рослинність на мапі
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+package flyweight {
+  class VegetationType <<Flyweight>> {
+    - name : String
+    - model3d : String
+    - texture : String
+    - windAnimation : String
+    - sizeKb : int
+    ~ VegetationType(name : String, model3d : String, texture : String,\n   windAnimation : String, sizeKb : int)
+    + getName() : String
+    + getSizeKb() : int
+    + render(x : double, y : double, scale : double, rotation : int) : String
+  }
+
+  class VegetationTypeFactory <<FlyweightFactory>> {
+    - {static} CACHE : Map<String, VegetationType>
+    - VegetationTypeFactory()
+    + {static} getType(name : String) : VegetationType
+    + {static} getCreatedCount() : int
+    + {static} getAll() : Map<String, VegetationType>
+  }
+
+  class VegetationObject <<Context>> {
+    - x : double
+    - y : double
+    - scale : double
+    - rotation : int
+    - type : VegetationType
+    + VegetationObject(type : VegetationType, x : double, y : double,\n   scale : double, rotation : int)
+    + getType() : VegetationType
+    + describe() : String
+  }
+
+  class Location {
+    - name : String
+    - objects : List<VegetationObject>
+    + Location(name : String)
+    + getName() : String
+    + plant(typeName : String, x : double, y : double,\n   scale : double, rotation : int) : void
+    + getObjects() : List<VegetationObject>
+  }
+
+  class FlyweightRunner <<Client>> {
+    - {static} TYPES : String[]
+    + {static} runSituation2() : void
+  }
+}
+
+package common {
+  class GameLog <<utility>> {
+    + {static} log(source : String, event : String) : void
+  }
+}
+
+' Фабрика зберігає кеш видів (спільні об'єкти)
+VegetationTypeFactory "1" o--> "0..*" VegetationType : CACHE\n(по одному на вид)
+VegetationTypeFactory ..> VegetationType : <<create>>
+
+' Багато об'єктів посилаються на один вид
+VegetationObject "*" --> "1" VegetationType : - type
+
+' Локація володіє об'єктами рослинності
+Location "1" *--> "0..*" VegetationObject : - objects
+
+' Залежності
+Location ..> VegetationTypeFactory : getType()
+VegetationTypeFactory ..> GameLog
+FlyweightRunner ..> Location
+FlyweightRunner ..> VegetationTypeFactory
+FlyweightRunner ..> GameLog
+
+note right of VegetationType
+  Внутрішній (спільний) стан:
+  модель, текстура, анімація.
+  Незмінний, по одному об'єкту на вид.
+end note
+
+note bottom of VegetationObject
+  Зовнішній (унікальний) стан:
+  координати, масштаб, поворот.
+  Передається у render() параметрами.
+end note
+@enduml

@@ -1,0 +1,106 @@
+@startuml task1_bridge
+title Завдання 1 — Bridge: уміння і стихії
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+package bridge {
+  abstract class Skill <<Abstraction>> {
+    # element : Element
+    # Skill(element : Element)
+    + {abstract} getName() : String
+    + {abstract} use(caster : String, targets : List<String>) : void
+  }
+
+  class SingleTargetStrike <<RefinedAbstraction>> {
+    + SingleTargetStrike(element : Element)
+    + getName() : String
+    + use(caster : String, targets : List<String>) : void
+  }
+  class AreaStrike <<RefinedAbstraction>> {
+    + AreaStrike(element : Element)
+    + getName() : String
+    + use(caster : String, targets : List<String>) : void
+  }
+  class Barrier <<RefinedAbstraction>> {
+    + Barrier(element : Element)
+    + getName() : String
+    + use(caster : String, allies : List<String>) : void
+  }
+
+  interface Element <<Implementor>> {
+    + getName() : String
+    + getEffectName() : String
+    + applyEffect(target : String) : void
+  }
+
+  class FireElement <<ConcreteImplementor>> {
+    + getName() : String
+    + getEffectName() : String
+    + applyEffect(target : String) : void
+  }
+  class IceElement <<ConcreteImplementor>> {
+    + getName() : String
+    + getEffectName() : String
+    + applyEffect(target : String) : void
+  }
+  class LightningElement <<ConcreteImplementor>> {
+    + getName() : String
+    + getEffectName() : String
+    + applyEffect(target : String) : void
+  }
+  class PoisonElement <<ConcreteImplementor>> {
+    + getName() : String
+    + getEffectName() : String
+    + applyEffect(target : String) : void
+  }
+
+  class BridgeRunner <<Client>> {
+    + {static} runSituation1() : void
+  }
+}
+
+package common {
+  class GameLog <<utility>> {
+    - {static} seconds : int
+    - GameLog()
+    + {static} log(source : String, event : String) : void
+  }
+}
+
+' Наслідування
+Skill <|-- SingleTargetStrike
+Skill <|-- AreaStrike
+Skill <|-- Barrier
+
+' Реалізація
+Element <|.. FireElement
+Element <|.. IceElement
+Element <|.. LightningElement
+Element <|.. PoisonElement
+
+' Міст: уміння посилається на стихію
+Skill "*" o--> "1" Element : # element\n(міст)
+
+' Залежності
+FireElement ..> GameLog
+IceElement ..> GameLog
+LightningElement ..> GameLog
+PoisonElement ..> GameLog
+SingleTargetStrike ..> GameLog
+AreaStrike ..> GameLog
+Barrier ..> GameLog
+BridgeRunner ..> Skill : створює і викликає
+BridgeRunner ..> Element : створює
+
+note right of PoisonElement
+  Нова стихія додається
+  ОДНИМ класом; класи
+  умінь не змінюються.
+end note
+
+note bottom of Skill
+  Вісь 1: вид уміння (як застосовується).
+  Вісь 2: стихія (який дає ефект).
+  Осі змінюються незалежно.
+end note
+@enduml
