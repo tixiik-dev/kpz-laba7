@@ -3,10 +3,7 @@ package game.login;
 import game.common.GameLog;
 import java.util.List;
 
-/**
- * Facade: єдине місце, де описана послідовність входу у світ.
- * Клієнти (LoginHandler, ReconnectHandler) викликають лише enterWorld().
- */
+
 public class WorldLoginFacade {
     private final AuthenticationService authentication;
     private final CharacterLoader characterLoader;

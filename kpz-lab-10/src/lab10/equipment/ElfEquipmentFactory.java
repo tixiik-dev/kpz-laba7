@@ -1,6 +1,5 @@
 package lab10.equipment;
 
-import lab10.equipment.*;
 
 /** ConcreteFactory: Ельфи. */
 public class ElfEquipmentFactory implements EquipmentFactory {

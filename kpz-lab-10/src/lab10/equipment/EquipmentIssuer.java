@@ -3,7 +3,7 @@ package lab10.equipment;
 import lab10.log.GameLog;
 import java.util.Set;
 
-/** Client. Працює лише з абстракціями (EquipmentFactory, Weapon, Armor, Mount). */
+
 public class EquipmentIssuer {
     private static final String SRC = "Видача спорядження";
 

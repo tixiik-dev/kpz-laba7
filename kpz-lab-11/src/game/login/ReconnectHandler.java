@@ -2,7 +2,7 @@ package game.login;
 
 import game.common.GameLog;
 
-/** Клієнт фасаду: вхід після розриву з'єднання. З підсистемами напряму не працює. */
+
 public class ReconnectHandler {
     private final WorldLoginFacade facade;
 

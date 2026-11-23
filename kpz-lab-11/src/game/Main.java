@@ -5,7 +5,6 @@ import game.login.*;
 import game.payment.*;
 import java.math.BigDecimal;
 
-/** Клас-раннер: окремий метод для кожної ситуації. */
 public class Main {
 
     public static void main(String[] args) {

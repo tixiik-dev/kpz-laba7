@@ -1,6 +1,6 @@
 package lab10.equipment;
 
-import lab10.equipment.*;
+
 
 /** ConcreteFactory: Гноми. */
 public class DwarfEquipmentFactory implements EquipmentFactory {
