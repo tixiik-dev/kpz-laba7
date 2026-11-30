@@ -1,0 +1,85 @@
+classDiagram
+    direction TB
+    class Monster {
+        <<Context>>
+        +int DETECT_RANGE$
+        +int ATTACK_RANGE$
+        +int LOSE_RANGE$
+        -double LOW_HEALTH_SHARE$
+        -String name
+        -int maxHealth
+        -int spawnPosition
+        -int health
+        -int position
+        -MonsterState state
+        +update(Player player) void
+        +changeState(MonsterState newState, String reason) void
+        +takeDamage(int damage) void
+        +moveTowards(int target, int speed) void
+        +moveAwayFrom(int threat, int speed) void
+        +distanceTo(Player player) int
+        +isLowHealth() boolean
+        +getPosition() int
+        +getSpawnPosition() int
+        +log(String event) void
+    }
+    class MonsterState {
+        <<interface State>>
+        +name() String
+        +update(Monster monster, Player player) void
+    }
+    class PatrolState {
+        <<ConcreteState>>
+        -int RADIUS$
+        -int offset
+    }
+    class ChaseState {
+        <<ConcreteState>>
+        -int SPEED$
+    }
+    class AttackState {
+        <<ConcreteState>>
+        -int DAMAGE$
+    }
+    class FleeState {
+        <<ConcreteState>>
+        -int SPEED$
+    }
+    class ReturnState {
+        <<ConcreteState>>
+        -int SPEED$
+    }
+    class Player {
+        -int position
+        +getPosition() int
+        +moveTo(int newPosition) void
+    }
+    class GameLog {
+        <<utility>>
+        -int seconds$
+        +log(String source, String event)$ void
+    }
+
+    Monster "1" *-- "1" MonsterState : state
+    Monster ..> Player : uses
+    Monster ..> GameLog : uses
+    Player ..> GameLog : uses
+    MonsterState ..> Monster : uses
+    MonsterState ..> Player : uses
+    MonsterState <|.. PatrolState
+    MonsterState <|.. ChaseState
+    MonsterState <|.. AttackState
+    MonsterState <|.. FleeState
+    MonsterState <|.. ReturnState
+    PatrolState ..> ChaseState : creates
+    PatrolState ..> FleeState : creates
+    ChaseState ..> AttackState : creates
+    ChaseState ..> FleeState : creates
+    ChaseState ..> ReturnState : creates
+    AttackState ..> ChaseState : creates
+    AttackState ..> FleeState : creates
+    FleeState ..> ReturnState : creates
+    ReturnState ..> PatrolState : creates
+    ReturnState ..> ChaseState : creates
+    ReturnState ..> FleeState : creates
+    Monster ..> PatrolState : creates initial

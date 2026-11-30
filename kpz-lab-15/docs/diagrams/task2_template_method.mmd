@@ -1,0 +1,73 @@
+classDiagram
+    direction TB
+    class Dungeon {
+        <<AbstractClass>>
+        -int GOLD_PER_LEVEL$
+        -String title
+        -int requiredLevel
+        #Dungeon(String title, int requiredLevel)
+        +complete(Hero hero) void  «final, template method»
+        -enter(Hero hero) boolean
+        -passRooms(Hero hero, List~String~ rooms) void
+        -fightBoss(Hero hero, Boss boss) void
+        -giveReward(Hero hero) void
+        #generateRooms()* List~String~
+        #createBoss()* Boss
+        #handleTraps(Hero hero, String room) void  «hook»
+        #log(String event) void
+    }
+    class Cave {
+        <<ConcreteClass>>
+        #generateRooms() List~String~
+        #createBoss() Boss
+    }
+    class Ruins {
+        <<ConcreteClass>>
+        #generateRooms() List~String~
+        #createBoss() Boss
+    }
+    class IceCastle {
+        <<ConcreteClass>>
+        #generateRooms() List~String~
+        #createBoss() Boss
+        #handleTraps(Hero hero, String room) void
+    }
+    class Swamp {
+        <<ConcreteClass>>
+        #generateRooms() List~String~
+        #createBoss() Boss
+        #handleTraps(Hero hero, String room) void
+    }
+    class Hero {
+        -String name
+        -int level
+        -int gold
+        +getName() String
+        +getLevel() int
+        +getGold() int
+        +addGold(int amount) void
+    }
+    class Boss {
+        <<record>>
+        -String name
+        -String attack
+        +name() String
+        +attack() String
+    }
+    class GameLog {
+        <<utility>>
+        -int seconds$
+        +log(String source, String event)$ void
+    }
+
+    Dungeon <|-- Cave
+    Dungeon <|-- Ruins
+    Dungeon <|-- IceCastle
+    Dungeon <|-- Swamp
+    Dungeon ..> "1" Hero : uses
+    Dungeon ..> "1" Boss : uses
+    Cave ..> Boss : creates
+    Ruins ..> Boss : creates
+    IceCastle ..> Boss : creates
+    Swamp ..> Boss : creates
+    Dungeon ..> GameLog : uses
