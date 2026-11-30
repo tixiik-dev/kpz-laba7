@@ -1,0 +1,131 @@
+---
+title: "Завдання 1. Дії гравця і повтор бою (шаблон Command)"
+---
+classDiagram
+    direction TB
+
+    class GameAction {
+        <<interface · Command>>
+        +execute() boolean
+        +undo() void
+        +describe() String
+        +copyFor(replacements: Map~Fighter, Fighter~) GameAction
+    }
+    class MoveAction {
+        <<ConcreteCommand>>
+        -actor: Fighter
+        -dx: int
+        -dy: int
+        +execute() boolean
+        +undo() void
+        +describe() String
+        +copyFor(replacements: Map~Fighter, Fighter~) GameAction
+    }
+    class AttackAction {
+        <<ConcreteCommand>>
+        -attacker: Fighter
+        -target: Fighter
+        -damage: int
+        -dealtDamage: int
+        +execute() boolean
+        +undo() void
+        +describe() String
+        +copyFor(replacements: Map~Fighter, Fighter~) GameAction
+    }
+    class SkillAction {
+        <<ConcreteCommand>>
+        -caster: Fighter
+        -target: Fighter
+        -skillName: String
+        -manaCost: int
+        -damage: int
+        -dealtDamage: int
+        +execute() boolean
+        +undo() void
+        +describe() String
+        +copyFor(replacements: Map~Fighter, Fighter~) GameAction
+    }
+    class PotionAction {
+        <<ConcreteCommand>>
+        -drinker: Fighter
+        -healAmount: int
+        -healed: int
+        +execute() boolean
+        +undo() void
+        +describe() String
+        +copyFor(replacements: Map~Fighter, Fighter~) GameAction
+    }
+    class BattleController {
+        <<Invoker>>
+        -server: GameServer
+        -trainingMode: boolean
+        -history: List~GameAction~
+        +perform(action: GameAction) void
+        +undoLast() void
+        +getHistory() List~GameAction~
+    }
+    class Fighter {
+        <<Receiver>>
+        -MAX_HEALTH: int$
+        -name: String
+        -health: int
+        -mana: int
+        -potions: int
+        -x: int
+        -y: int
+        +getName() String
+        +getMana() int
+        +getPotions() int
+        +move(dx: int, dy: int) void
+        +takeDamage(damage: int) int
+        +heal(amount: int) int
+        +changeMana(delta: int) void
+        +changePotions(delta: int) void
+        +snapshot() FighterState
+    }
+    class FighterState {
+        <<record · допоміжний>>
+        -health: int
+        -mana: int
+        -potions: int
+        -x: int
+        -y: int
+    }
+    class GameServer {
+        <<допоміжний · сервер гри>>
+        +send(message: String) void
+    }
+    class Main {
+        <<Client>>
+        +main(args: String[])$ void
+        -runPlayerActionsScenario()$ void
+    }
+    class EventLog {
+        <<допоміжний · журнал>>
+        -FORMAT: DateTimeFormatter$
+        -clock: LocalTime$
+        +log(source: String, event: String)$ void
+    }
+
+    GameAction <|.. MoveAction
+    GameAction <|.. AttackAction
+    GameAction <|.. SkillAction
+    GameAction <|.. PotionAction
+
+    BattleController "1" o-- "0..*" GameAction : history
+    BattleController "0..*" --> "1" GameServer : server
+
+    MoveAction "0..*" --> "1" Fighter : actor
+    AttackAction "0..*" --> "2" Fighter : attacker, target
+    SkillAction "0..*" --> "2" Fighter : caster, target
+    PotionAction "0..*" --> "1" Fighter : drinker
+
+    Fighter ..> FighterState : створює
+
+    Main ..> BattleController : створює, викликає
+    Main ..> GameAction : створює конкретні команди
+    Main ..> Fighter : створює
+    Main ..> GameServer : створює
+
+    BattleController ..> EventLog
+    note for EventLog "log() викликають також команди, GameServer і Main"
