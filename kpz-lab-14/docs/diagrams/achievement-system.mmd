@@ -1,0 +1,90 @@
+classDiagram
+    direction TB
+
+    class PlayerSubject {
+        <<interface>>
+        +subscribe(observer PlayerObserver) void
+        +unsubscribe(observer PlayerObserver) void
+    }
+    class Player {
+        <<ConcreteSubject>>
+        -name String
+        -level int
+        -observers List~PlayerObserver~
+        +Player(name String)
+        +subscribe(observer PlayerObserver) void
+        +unsubscribe(observer PlayerObserver) void
+        +killMonster(monster String) void
+        +gainLevel() void
+        +completeQuest(quest String) void
+        -notifyObservers(type PlayerActionType, details String) void
+        -log(message String) void
+    }
+    class PlayerObserver {
+        <<interface>>
+        +getName() String
+        +onPlayerAction(event PlayerEvent) void
+    }
+    class AchievementSystem {
+        <<ConcreteObserver>>
+        -firstKillUnlocked boolean
+        +getName() String
+        +onPlayerAction(event PlayerEvent) void
+        -log(message String) void
+    }
+    class PlayerStatistics {
+        <<ConcreteObserver>>
+        -monstersKilled int
+        -levelsGained int
+        -questsCompleted int
+        +getName() String
+        +onPlayerAction(event PlayerEvent) void
+    }
+    class QuestSystem {
+        <<ConcreteObserver>>
+        -REQUIRED_KILLS int$
+        -kills int
+        +getName() String
+        +onPlayerAction(event PlayerEvent) void
+        -log(message String) void
+    }
+    class SeasonalEvent {
+        <<ConcreteObserver>>
+        -TOKENS_PER_KILL int$
+        -title String
+        -tokens int
+        +SeasonalEvent(title String)
+        +getName() String
+        +onPlayerAction(event PlayerEvent) void
+        +finish(subject PlayerSubject) void
+    }
+    class PlayerEvent {
+        <<record>>
+        -type PlayerActionType
+        -playerName String
+        -details String
+        +type() PlayerActionType
+        +playerName() String
+        +details() String
+    }
+    class PlayerActionType {
+        <<enumeration>>
+        MONSTER_KILLED
+        LEVEL_UP
+        QUEST_COMPLETED
+    }
+
+    PlayerSubject <|.. Player
+    Player "1" o-- "0..*" PlayerObserver : observers 0..*
+    PlayerObserver <|.. AchievementSystem
+    PlayerObserver <|.. PlayerStatistics
+    PlayerObserver <|.. QuestSystem
+    PlayerObserver <|.. SeasonalEvent
+    Player ..> PlayerEvent : створює
+    PlayerObserver ..> PlayerEvent : отримує
+    PlayerEvent "0..*" --> "1" PlayerActionType : type
+    SeasonalEvent ..> PlayerSubject : відписується
+
+    note for PlayerSubject "Роль: Subject"
+    note for PlayerObserver "Роль: Observer"
+    note for PlayerEvent "Роль: дані сповіщення"
