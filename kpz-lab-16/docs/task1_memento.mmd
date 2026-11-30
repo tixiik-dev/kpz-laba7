@@ -1,0 +1,75 @@
+classDiagram
+    direction TB
+
+    class Main {
+        <<Runner / Client>>
+        +main(String[] args)$ void
+        -demoSaveProgress()$ void
+    }
+
+    class SaveManager {
+        <<Caretaker>>
+        -String SOURCE$
+        -Map~Integer, CharacterMemento~ slots
+        +saveToSlot(int slot, GameCharacter character) void
+        +loadFromSlot(int slot, GameCharacter character) void
+    }
+
+    class CharacterMemento {
+        <<interface · Memento>>
+        +getDescription() String
+    }
+
+    class GameCharacter {
+        <<Originator>>
+        -String name
+        -int health
+        -int mana
+        -int strength
+        -String position
+        -List~String~ inventory
+        -List~String~ activeQuests
+        +GameCharacter(String name, int health, int mana, int strength, String position)
+        +addItem(String item) void
+        +loseItem(String item) void
+        +takeDamage(int damage) void
+        +spendMana(int amount) void
+        +moveTo(String newPosition) void
+        +startQuest(String quest) void
+        +printState(String label) void
+        +save() CharacterMemento
+        +restore(CharacterMemento memento) void
+    }
+
+    class Snapshot {
+        <<ConcreteMemento · private static nested>>
+        -int health
+        -int mana
+        -int strength
+        -String position
+        -List~String~ inventory
+        -List~String~ activeQuests
+        -Snapshot(GameCharacter source)
+        +getDescription() String
+    }
+
+    class EventLog {
+        <<Utility>>
+        -DateTimeFormatter FORMAT$
+        -LocalTime time$
+        -EventLog()
+        +log(String source, String event)$ void
+    }
+
+    SaveManager "1" o-- "0..*" CharacterMemento : slots
+    CharacterMemento <|.. Snapshot : реалізує
+    GameCharacter ..> Snapshot : «create», читає стан
+    GameCharacter ..> CharacterMemento : повертає і приймає
+    SaveManager ..> GameCharacter : викликає save і restore
+    Main ..> GameCharacter : створює
+    Main ..> SaveManager : створює
+    Main ..> EventLog
+    SaveManager ..> EventLog
+    GameCharacter ..> EventLog
+
+    note for Snapshot "Вкладений у GameCharacter: поля доступні лише йому"
